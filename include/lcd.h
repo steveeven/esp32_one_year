@@ -30,6 +30,7 @@ void LCD_WriteDataBuffer(uint8_t *data, uint32_t len);
 void LCD_Reset(void);
 void LCD_SetBacklight(bool on);
 void LCD_SetWindow(uint16_t x, uint16_t y, uint16_t w, uint16_t h);
-void LCD_FillScreen(uint16_t color); // Added for testing
+void LCD_FillScreen(uint16_t color);
+void LCD_FillScreenQuick(uint16_t color);
 
 #endif

@@ -73,6 +73,31 @@ void LCD_FillScreen(uint16_t color) {
     digitalWrite(LCD_CS, HIGH);
 }
 
+void LCD_FillScreenQuick(uint16_t color) {
+    LCD_SetWindow(0, 0, LCD_WIDTH, LCD_HEIGHT);
+    digitalWrite(LCD_DC, HIGH);
+    digitalWrite(LCD_CS, LOW);
+
+    // Increase speed to 40MHz for the transfer
+    lcdSPI.beginTransaction(SPISettings(40000000, MSBFIRST, SPI_MODE0));
+
+    // Prepare one line of pixels (480 pixels)
+    // We swap the bytes here because SPI sends MSB first
+    uint16_t lineBuffer[LCD_WIDTH];
+    uint16_t swappedColor = (color >> 8) | (color << 8); 
+    for (int x = 0; x < LCD_WIDTH; x++) {
+        lineBuffer[x] = swappedColor;
+    }
+
+    // Write the buffer to the LCD row by row
+    // writeBytes is much faster than individual transfer calls
+    for (uint16_t y = 0; y < LCD_HEIGHT; y++) {
+        lcdSPI.writeBytes((uint8_t*)lineBuffer, LCD_WIDTH * 2);
+    }
+
+    lcdSPI.endTransaction();
+    digitalWrite(LCD_CS, HIGH);
+}
 void LCD_Reset(void) {
     if (LCD_RST != -1) {
         pinMode(LCD_RST, OUTPUT);
@@ -98,7 +123,7 @@ void LCD_Init(void) {
 
     LCD_Reset();
 
-    lcdSPI.beginTransaction(SPISettings(20000000, MSBFIRST, SPI_MODE0));
+    lcdSPI.beginTransaction(SPISettings(40000000, MSBFIRST, SPI_MODE0));
 
     LCD_WriteCommand(0x11); // Sleep out
     delay(120);
